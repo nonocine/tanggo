@@ -8,11 +8,13 @@ const PUBLIC_DIR = join(__dirname, '..', 'public')
 
 // =========================================================================
 // 테마 스위치
-//   'default'      → 아래 ○□△ SVG 를 그려서 PNG 생성 (해결해On나 원본)
+//   'default'      → public/theme/default/ 의 해결해On나 PNG 를 public/ 루트로 복사
+//                    (○□△ SVG 를 새로 그리려면 `npm run generate-assets -- --draw`.
+//                     배포 서버에는 한글 글꼴이 없어 빌드 때는 그리지 않는다)
 //   그 외(테마명)  → public/theme/<테마명>/ 의 파일을 public/ 루트로 복사
 // 되돌리는 방법은 프로젝트 루트 THEME_SWITCH.md 참고.
 // =========================================================================
-const THEME = process.env.ASSET_THEME ?? 'jangyeongsil'
+const THEME = process.env.ASSET_THEME ?? 'default'
 
 const THEME_LABEL = {
   default: '기본 (해결해On나)',
@@ -35,12 +37,21 @@ const THEME_ASSETS = [
   'ep01-poster.jpg',
 ]
 
-async function copyThemeAssets() {
+const DEFAULT_ASSETS = [
+  'icon-192.png',
+  'icon-512.png',
+  'favicon-16.png',
+  'favicon-32.png',
+  'og-image.png',
+  'apple-touch-icon.png',
+]
+
+async function copyThemeAssets(names) {
   const themeDir = join(PUBLIC_DIR, 'theme', THEME)
 
   // 한 개라도 빠져 있으면 반쪽짜리 테마가 배포되므로 먼저 전부 확인한다
   const missing = []
-  for (const name of THEME_ASSETS) {
+  for (const name of names) {
     try {
       await access(join(themeDir, name))
     } catch {
@@ -57,7 +68,7 @@ async function copyThemeAssets() {
   }
 
   await Promise.all(
-    THEME_ASSETS.map(async (name) => {
+    names.map(async (name) => {
       const out = join(PUBLIC_DIR, name)
       await copyFile(join(themeDir, name), out)
       console.log(`✓ ${out}`)
@@ -209,12 +220,15 @@ function ogSVG() {
   <text x="80" y="400"
         font-family="${FONT_STACK}"
         font-weight="600" font-size="24"
-        text-anchor="start" fill="${COLOR.textDark}" opacity="0.5">2026.6.20 (토) · 동래구청소년센터</text>
+        text-anchor="start" fill="${COLOR.textDark}" opacity="0.5">동래구청소년센터</text>
 
   <text x="80" y="592"
         font-family="${FONT_STACK}"
         font-weight="700" font-size="22"
         text-anchor="start" fill="${COLOR.textDark}" opacity="0.45">tanggo.vercel.app</text>
+
+  <!-- 도형 묶음 — 제목과 겹치지 않게 조금 아래로 -->
+  <g transform="translate(20 80)">
 
   <!-- 우측 ○ □ △ 큰 도형 -->
   <!-- ○ 빨강 -->
@@ -233,6 +247,7 @@ function ogSVG() {
            fill="white" stroke="${COLOR.shapeGreen}" stroke-width="${sw}"
            stroke-linejoin="round"
            transform="rotate(-5 1060 320)"/>
+  </g>
 </svg>`
 }
 
@@ -277,9 +292,9 @@ async function makeFavicon(size) {
 async function main() {
   await mkdir(PUBLIC_DIR, { recursive: true })
 
-  if (THEME !== 'default') {
+  if (THEME !== 'default' || !process.argv.includes('--draw')) {
     console.log(`[assets] 테마: ${THEME_LABEL[THEME] ?? THEME} (파일 복사)`)
-    await copyThemeAssets()
+    await copyThemeAssets(THEME === 'default' ? DEFAULT_ASSETS : THEME_ASSETS)
     console.log('\n🎉 모든 에셋 복사 완료')
     return
   }

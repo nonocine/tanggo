@@ -1,12 +1,13 @@
-import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { initTextContents } from './lib/useTextContent'
 import AdminProtected from './components/AdminProtected'
 import OperatorProtected from './components/OperatorProtected'
 import ParticipantGate from './components/ParticipantGate'
 import Landing from './pages/Landing'
 import Splash from './pages/Splash'
-import { hasSeenSplash } from './lib/splashSeen'
+import SplashScreen from './components/SplashScreen'
+import { hasSeenSplash, markSplashSeen } from './lib/splashSeen'
 import TeamCreate from './pages/TeamCreate'
 import TeamJoin from './pages/TeamJoin'
 import Lobby from './pages/Lobby'
@@ -22,12 +23,22 @@ import OperatorLogin from './pages/operator/OperatorLogin'
 import OperatorDashboard from './pages/operator/OperatorDashboard'
 
 /** 앱 최초 진입(/)에만 붙는 게이트.
- *  이 세션에서 스플래시를 아직 안 봤으면 영상 스플래시로 보낸다.
- *  /admin, /operator 등 다른 경로에는 게이트가 없으므로 운영자·관리자는
- *  절대 스플래시를 거치지 않는다. */
+ *  세션당 1회, 해결해On나 로고 스플래시를 1.5초 보여준 뒤 Landing 으로 넘어간다.
+ *  (장영실 테마의 영상 스플래시는 /splash 에 남아 있다 — THEME_SWITCH.md)
+ *  /admin, /operator 등 다른 경로에는 게이트가 없다. */
 function LandingEntry() {
-  if (!hasSeenSplash()) return <Navigate to="/splash" replace />
-  return <Landing />
+  const [showSplash, setShowSplash] = useState(() => !hasSeenSplash())
+
+  useEffect(() => {
+    if (!showSplash) return
+    const t = setTimeout(() => {
+      markSplashSeen()
+      setShowSplash(false)
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [showSplash])
+
+  return showSplash ? <SplashScreen /> : <Landing />
 }
 
 function App() {

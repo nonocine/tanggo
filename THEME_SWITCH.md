@@ -2,18 +2,21 @@
 
 ## 현재 적용된 테마
 
-**장영실 창의과학 아카데미** (`jangyeongsil`)
+**해결해On나** (`default`) — 2026-12-24 되돌림
 
-- 아이콘 / OG 이미지: `public/theme/jangyeongsil/` 의 파일을 빌드 때마다 `public/` 루트로 복사
-- 스플래시: 앱 첫 진입 시 `/splash.mp4` 재생 (`src/pages/Splash.tsx`)
-- `index.html`, `public/manifest.json` 문구·색상 교체
-  - 원본 백업: `index.default.html`, `public/manifest.default.json`
+- 아이콘 / OG 이미지: `public/theme/default/` 의 파일을 빌드 때마다 `public/` 루트로 복사
+  - 다시 그리려면 한글 글꼴이 있는 PC 에서 `npm run generate-assets -- --draw` 후
+    나온 PNG 를 `public/theme/default/` 에 넣는다
+- 스플래시: 앱 첫 진입 시 로고 1.5초 (`src/components/SplashScreen.tsx`)
+- 장영실 영상 스플래시는 `/splash` 로 직접 들어가면 볼 수 있다
+
+아래 "되돌리기" 절은 장영실 테마를 쓰고 있을 때의 안내다.
 
 테마를 정하는 곳은 딱 한 군데다.
 
 ```js
 // scripts/generate-assets.js 최상단
-const THEME = process.env.ASSET_THEME ?? 'jangyeongsil'
+const THEME = process.env.ASSET_THEME ?? 'default'
 ```
 
 이 스크립트는 `package.json` 의 `prebuild` 에서 매 빌드마다 실행된다.
